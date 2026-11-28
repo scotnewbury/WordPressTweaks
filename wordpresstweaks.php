@@ -12,8 +12,8 @@
 namespace ScotNewbury\WordPressTweaks;
 
 // Stop execution of the plugin if it's call directly.
-if (!defined('ABSPATH')) {
-  exit;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
 }
 
 // Pull the class files in
@@ -25,5 +25,5 @@ new WordPressTweaks();
 
 // Initialize the settings UI (only if we are in the admin dashboard
 if ( is_admin() ) {
-  new SettingsPage();
+	new SettingsPage();
 }

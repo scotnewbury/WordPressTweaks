@@ -2,67 +2,62 @@
 
 namespace ScotNewbury\WordPressTweaks;
 
-if (!defined('ABSPATH')) {
-  exit;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
 }
 
 class SettingsPage {
 
-    private $options;
+	private $options;
 
-    public function __construct() 
-    {
-      // Set up the options for the settings page
-      $this->options = get_option( 'sn_tweaks_options' );
+	public function __construct() {
+		// Set up the options for the settings page
+		$this->options = get_option( 'sn_tweaks_options' );
 
-      // Hook into WordPress admin initialization
-      add_action( 'admin_init', [$this, 'register_tweaks_settings'] );
-      add_action( 'admin_menu', [$this, 'add_tweaks_menu'] );
-    }
+		// Hook into WordPress admin initialization
+		add_action( 'admin_init', array( $this, 'register_tweaks_settings' ) );
+		add_action( 'admin_menu', array( $this, 'add_tweaks_menu' ) );
+	}
 
-    public function register_tweaks_settings() 
-    {
-    
-      // Create the setting entry in the wp_options table
-      register_setting( 'sn_tweaks_group', 'sn_tweaks_options' );
+	public function register_tweaks_settings() {
 
-      // Add a section for "General Tweaks"
-      add_settings_section( 'sn_tweaks_section_admin', 'Admin Dashboard Tweaks', null, 'sn-tweaks-admin' );
+		// Create the setting entry in the wp_options table
+		register_setting( 'sn_tweaks_group', 'sn_tweaks_options' );
 
-      // Add the individual checkbox fields
-      add_settings_field( 'remove_howdy', 'Remove "Howdy"', [$this, 'render_checkbox'], 'sn-tweaks-admin', 'sn_tweaks_section_admin', [ 'label_for' => 'remove_howdy' ] );
-      add_settings_field( 'show_post_ids_posts', 'Show Post IDs', [$this, 'render_checkbox'], 'sn-tweaks-admin', 'sn_tweaks_section_admin', [ 'label_for' => 'show_post_ids_posts' ] );
-      add_settings_field( 'show_post_ids_pages', 'Show Page IDs', [$this, 'render_checkbox'], 'sn-tweaks-admin', 'sn_tweaks_section_admin', [ 'label_for' => 'show_post_ids_pages' ] );
-      add_settings_field( 'sort_menu', 'Sort Menu Alphabetically', [$this, 'render_checkbox'], 'sn-tweaks-admin', 'sn_tweaks_section_admin', [ 'label_for' => 'sort_menu' ] );
-      add_settings_field( 'silence_health', 'Silence Health Warnings', [$this, 'render_checkbox'], 'sn-tweaks-admin', 'sn_tweaks_section_admin', [ 'label_for' => 'silence_health' ] );
-    }
+		// Add a section for "General Tweaks"
+		add_settings_section( 'sn_tweaks_section_admin', 'Admin Dashboard Tweaks', null, 'sn-tweaks-admin' );
 
-    public function render_checkbox( $args ) 
-    {
-      $id = $args['label_for'];
-      $checked = isset( $this->options[$id] ) ? checked( 1, $this->options[$id], false ) : '';
-      echo "<input type='checkbox' id='$id' name='sn_tweaks_options[$id]' value='1' $checked />";
-    }
+		// Add the individual checkbox fields
+		add_settings_field( 'remove_howdy', 'Remove "Howdy"', array( $this, 'render_checkbox' ), 'sn-tweaks-admin', 'sn_tweaks_section_admin', array( 'label_for' => 'remove_howdy' ) );
+		add_settings_field( 'show_post_ids_posts', 'Show Post IDs', array( $this, 'render_checkbox' ), 'sn-tweaks-admin', 'sn_tweaks_section_admin', array( 'label_for' => 'show_post_ids_posts' ) );
+		add_settings_field( 'show_post_ids_pages', 'Show Page IDs', array( $this, 'render_checkbox' ), 'sn-tweaks-admin', 'sn_tweaks_section_admin', array( 'label_for' => 'show_post_ids_pages' ) );
+		add_settings_field( 'sort_menu', 'Sort Menu Alphabetically', array( $this, 'render_checkbox' ), 'sn-tweaks-admin', 'sn_tweaks_section_admin', array( 'label_for' => 'sort_menu' ) );
+		add_settings_field( 'silence_health', 'Silence Health Warnings', array( $this, 'render_checkbox' ), 'sn-tweaks-admin', 'sn_tweaks_section_admin', array( 'label_for' => 'silence_health' ) );
+	}
 
-    public function add_tweaks_menu() 
-    {
-        // Add the menu item to Settings
-        add_options_page( 'WP Tweaks Settings', 'WP Tweaks', 'manage_options', 'sn-tweaks-admin', [$this, 'render_settings_page'] );
-    }
+	public function render_checkbox( $args ) {
+		$id      = $args['label_for'];
+		$checked = isset( $this->options[ $id ] ) ? checked( 1, $this->options[ $id ], false ) : '';
+		echo "<input type='checkbox' id='$id' name='sn_tweaks_options[$id]' value='1' $checked />";
+	}
 
-    public function render_settings_page() 
-    {
-      ?>
-      <div class="wrap">
-          <h1>WordPress Tweaks Settings</h1>
-          <form action="options.php" method="post">
-              <?php
-              settings_fields( 'sn_tweaks_group' );
-              do_settings_sections( 'sn-tweaks-admin' );
-              submit_button();
-              ?>
-          </form>
-      </div>
-      <?php
-    }
+	public function add_tweaks_menu() {
+		// Add the menu item to Settings
+		add_options_page( 'WP Tweaks Settings', 'WP Tweaks', 'manage_options', 'sn-tweaks-admin', array( $this, 'render_settings_page' ) );
+	}
+
+	public function render_settings_page() {
+		?>
+		<div class="wrap">
+			<h1>WordPress Tweaks Settings</h1>
+			<form action="options.php" method="post">
+				<?php
+				settings_fields( 'sn_tweaks_group' );
+				do_settings_sections( 'sn-tweaks-admin' );
+				submit_button();
+				?>
+			</form>
+		</div>
+		<?php
+	}
 }
