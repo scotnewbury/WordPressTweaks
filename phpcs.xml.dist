@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<ruleset name="WordPressTweaks">
+	<description>Coding standards ruleset for WordPressTweaks.</description>
+
+	<!-- Scan the plugin, excluding Composer dependencies -->
+	<file>.</file>
+	<exclude-pattern>*/vendor/*</exclude-pattern>
+
+    <!-- Target PHP 8.0+ (adjust to match your sandbox/site PHP version) -->
+	<config name="testVersion" value="8.0-"/>
+
+	<!-- Start from the WordPress coding standard -->
+	<rule ref="WordPress">
+		<!-- Allow normal comparisons like $var === 'foo' instead of Yoda conditions -->
+		<exclude name="WordPress.PHP.YodaConditions.NotYoda"/>
+
+		<!-- Allow PSR-4 style class names and filenames (e.g., src/WordPressTweaks.php) -->
+		<exclude name="WordPress.Files.FileName.NotHyphenatedLowercase"/>
+		<exclude name="WordPress.Files.FileName.InvalidClassFileName"/>
+
+        <!-- Remove ending character requirement on comments-->
+        <exclude name="Squiz.Commenting.InlineComment.InvalidEndChar"/>
+
+		<!-- Remove the requirement for variable comments -->
+		<exclude name="Squiz.Commenting.VariableComment"/>
+
+		<!-- Remove the requirement for function comment param comments to end with a full stop -->
+		<exclude name="Squiz.Commenting.FunctionComment.ParamCommentFullStop"/>
+
+	</rule>
+</ruleset>
