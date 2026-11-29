@@ -1,4 +1,12 @@
 <?php
+/**
+ * SettingsPage class for the WordPress Tweaks plugin.
+ *
+ * This class handles the creation of the settings page in the WordPress admin area,
+ * allowing users to configure various tweaks for their WordPress site.
+ *
+ * @package ScotNewbury\WordPressTweaks
+ */
 
 namespace ScotNewbury\WordPressTweaks;
 
@@ -6,10 +14,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Class SettingsPage
+ *
+ * Handles the settings page for the WordPress Tweaks plugin.
+ */
 class SettingsPage {
 
 	private $options;
-
+	/**
+	 * SettingsPage constructor.
+	 */
 	public function __construct() {
 		// Set up the options for the settings page
 		$this->options = get_option( 'sn_tweaks_options' );
@@ -18,7 +33,9 @@ class SettingsPage {
 		add_action( 'admin_init', array( $this, 'register_tweaks_settings' ) );
 		add_action( 'admin_menu', array( $this, 'add_tweaks_menu' ) );
 	}
-
+	/**
+	 * Registers the settings, sections, and fields for the WordPress Tweaks plugin.
+	 */
 	public function register_tweaks_settings() {
 
 		// Create the setting entry in the wp_options table
@@ -35,17 +52,30 @@ class SettingsPage {
 		add_settings_field( 'silence_health', 'Silence Health Warnings', array( $this, 'render_checkbox' ), 'sn-tweaks-admin', 'sn_tweaks_section_admin', array( 'label_for' => 'silence_health' ) );
 	}
 
+	/**
+	 * Renders a checkbox field for the settings page.
+	 *
+	 * @param array $args The arguments for the checkbox field.
+	 */
 	public function render_checkbox( $args ) {
-		$id      = $args['label_for'];
-		$checked = isset( $this->options[ $id ] ) ? checked( 1, $this->options[ $id ], false ) : '';
-		echo "<input type='checkbox' id='$id' name='sn_tweaks_options[$id]' value='1' $checked />";
+		$id         = $args['label_for'];
+		$is_checked = isset( $this->options[ $id ] ) ? (int) $this->options[ $id ] : 0;
+		echo "<input type='checkbox'" . esc_attr( $id ) . "' name='sn_tweaks_options[" . esc_attr( $id ) . "]' value='1'";
+		checked( $is_checked, 1 );
+		echo ' />';
 	}
 
+	/**
+	 * Adds the "WP Tweaks" menu item to the WordPress admin settings menu.
+	 */
 	public function add_tweaks_menu() {
 		// Add the menu item to Settings
 		add_options_page( 'WP Tweaks Settings', 'WP Tweaks', 'manage_options', 'sn-tweaks-admin', array( $this, 'render_settings_page' ) );
 	}
 
+	/**
+	 * Renders the settings page for the WordPress Tweaks plugin.
+	 */
 	public function render_settings_page() {
 		?>
 		<div class="wrap">
