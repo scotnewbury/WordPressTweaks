@@ -1,4 +1,11 @@
 <?php
+/**
+ * Main plugin class for WordPress Tweaks
+ *
+ * This class is responsible for initializing the plugin, setting up hooks, and implementing the various tweaks based on user settings.
+ *
+ * @package ScotNewbury\WordPressTweaks
+ */
 
 namespace ScotNewbury\WordPressTweaks;
 
@@ -6,11 +13,21 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Class WordPressTweaks
+ *
+ * This class encapsulates the functionality of the WordPress Tweaks plugin.
+ */
 class WordPressTweaks {
 
 	private $options;
 	const POST_ID_KEY = 'sn_wp_tweaks_post_id';
 
+	/**
+	 * WordPressTweaks constructor.
+	 *
+	 * Initializes the plugin by retrieving options and setting up hooks.
+	 */
 	public function __construct() {
 			// Pull the database options and store them
 			$this->options = get_option( 'sn_tweaks_options' );
@@ -19,6 +36,11 @@ class WordPressTweaks {
 			$this->init_hooks();
 	}
 
+	/**
+	 * Initializes WordPress hooks based on the plugin options.
+	 *
+	 * This method checks the plugin options and adds the appropriate actions and filters to modify WordPress behavior.
+	 */
 	private function init_hooks() {
 		// We access the options we stored in the constructor using $this->options
 		if ( ! empty( $this->options['remove_howdy'] ) ) {
@@ -53,9 +75,12 @@ class WordPressTweaks {
 		}
 	}
 
-
-	// Overwrites the 'Howdy' greeting by setting the account title
-	// to the user's display name directly.
+	/**
+	 * Overwrites the 'Howdy' greeting by setting the account title
+	 * to the user's display name directly.
+	 *
+	 * @param WP_Admin_Bar $wp_admin_bar The admin bar object
+	 */
 	public function remove_howdy_admin_bar( $wp_admin_bar ) {
 		// Grab the actual user data for the display name
 		$current_user = wp_get_current_user();
@@ -94,6 +119,8 @@ class WordPressTweaks {
 
 	/**
 	 * This funciton add the 'Post ID' column to the front of the post and page tables in the Admin section of WordPress
+	 *
+	 * @param array $columns The existing columns in the post/page table
 	 */
 	public function add_post_id_column( $columns ) {
 
@@ -111,9 +138,12 @@ class WordPressTweaks {
 
 	/**
 	 * This funciton places the post id number in the proper column
+	 *
+	 * @param string $column The name of the column being processed
+	 * @param int    $post_id The ID of the current post
 	 */
 	public function add_post_ids( $column, $post_id ) {
-		if ( self::POST_ID_KEY == $column ) {
+		if ( self::POST_ID_KEY === $column ) {
 			echo '<code>' . (int) $post_id . '</code>';
 		}
 	}
@@ -129,7 +159,7 @@ class WordPressTweaks {
 			return;
 		}
 		echo '<style>
-          .fixed .column-' . self::POST_ID_KEY . ' { 
+          .fixed .column-' . esc_html( self::POST_ID_KEY ) . ' { 
               width: 60px; 
               text-align: center;
           }
@@ -137,7 +167,11 @@ class WordPressTweaks {
 	}
 
 
-	// Sorts the main WordPress admin menu alphabetically, keeping Dashboard at the top.
+	/**
+	 * Sorts the main WordPress admin menu alphabetically, keeping Dashboard at the top.
+	 *
+	 * @param array $menu_order The current menu order
+	 */
 	public function sort_admin_menu_alphabetically( $menu_order ) {
 		if ( ! $menu_order ) {
 			return true;
@@ -152,10 +186,10 @@ class WordPressTweaks {
 			$sorted_menu,
 			function ( $a, $b ) {
 				// Strip HTML tags in case plugins inject span tags into their titles (e.g., notification bubbles)
-				$titleA = wp_strip_all_tags( $a[0] );
-				$titleB = wp_strip_all_tags( $b[0] );
+				$title_a = wp_strip_all_tags( $a[0] );
+				$title_b = wp_strip_all_tags( $b[0] );
 
-				return strcasecmp( $titleA, $titleB );
+				return strcasecmp( $title_a, $title_b );
 			}
 		);
 
@@ -178,6 +212,8 @@ class WordPressTweaks {
 	/**
 	 * Removes the 'Background updates are not working as expected' check from Site Health.
 	 * Since WP_AUTO_UPDATE_CORE is intentionally false, hide the warning to keep the dashboard clean.
+	 *
+	 * @param array $tests The existing Site Health tests
 	 */
 	public function remove_background_update_check( $tests ) {
 		// Background updates are part of the asynchronous tests in the Site Health suite.

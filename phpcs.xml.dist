@@ -21,5 +21,11 @@
         <!-- Remove ending character requirement on comments-->
         <exclude name="Squiz.Commenting.InlineComment.InvalidEndChar"/>
 
+		<!-- Remove the requirement for variable comments -->
+		<exclude name="Squiz.Commenting.VariableComment"/>
+
+		<!-- Remove the requirement for function comment param comments to end with a full stop -->
+		<exclude name="Squiz.Commenting.FunctionComment.ParamCommentFullStop"/>
+
 	</rule>
 </ruleset>
