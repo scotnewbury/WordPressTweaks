@@ -1,11 +1,12 @@
 <?php
-
 /**
  * Plugin Name: WordPress Tweaks
  * Description: A group of tweaks for the WordPress admin sections
  * Author:      Scot Newbury
  * Requires     PHP: 7.4
  * Version:     1.0.0
+ *
+ * @package ScotNewbury\WordPressTweaks
  */
 
 // Set the namespace
