@@ -32,6 +32,13 @@ class WordPressTweaks {
 			// Pull the database options and store them
 			$this->options = get_option( 'sn_tweaks_options' );
 
+			// Watch for changes to no_random_posts when settings are saved
+			add_action( 'update_option_sn_tweaks_options', array( $this, 'flag_rewrite_flush_on_update' ), 10, 2 );
+			add_action( 'add_option_sn_tweaks_options', array( $this, 'flag_rewrite_flush_on_add' ), 10, 2 );
+
+			// Flush rewrite rules if the transient is set, after settings are saved
+			add_action( 'init', array( $this, 'maybe_flush_rewrite_rules' ), 20 );
+
 			// Set up WordPress hooks
 			$this->init_hooks();
 	}
@@ -72,6 +79,12 @@ class WordPressTweaks {
 		// Toggle health check
 		if ( ! empty( $this->options['silence_health'] ) ) {
 			add_filter( 'site_status_tests', array( $this, 'remove_background_update_check' ) );
+		}
+
+		// Toggle Random Posts
+		if ( ! empty( $this->options['no_random_posts'] ) ) {
+			add_filter( 'wp_enable_random_content_redirect', '__return_false' );
+			add_action( 'template_redirect', array( $this, 'redirect_disabled_random_to_home' ) );
 		}
 	}
 
@@ -221,5 +234,70 @@ class WordPressTweaks {
 			unset( $tests['async']['background_updates'] );
 		}
 		return $tests;
+	}
+
+	/**
+	 * Flags a transient to flush rewrite rules when the 'no_random_posts' option is updated.
+	 *
+	 * @param mixed $old_value The old value of the option
+	 * @param mixed $new_value The new value of the option
+	 */
+	public function flag_rewrite_flush_on_update( $old_value, $new_value ) {
+		$old_enabled = is_array( $old_value ) && ! empty( $old_value['no_random_posts'] );
+		$new_enabled = is_array( $new_value ) && ! empty( $new_value['no_random_posts'] );
+
+		if ( $old_enabled !== $new_enabled ) {
+			set_transient( 'sn_tweaks_flush_rewrite', 1, MINUTE_IN_SECONDS );
+		}
+	}
+
+	/**
+	 * Flags a transient to flush rewrite rules when the 'no_random_posts' option is added.
+	 *
+	 * @param mixed $option The name of the option being added
+	 * @param mixed $value The value of the option being added
+	 */
+	public function flag_rewrite_flush_on_add( $option, $value ) {
+		if ( is_array( $value ) && ! empty( $value['no_random_posts'] ) ) {
+			set_transient( 'sn_tweaks_flush_rewrite', 1, MINUTE_IN_SECONDS );
+		}
+	}
+
+	/**
+	 * Flushes rewrite rules if the transient is set.
+	 * This should be called on the 'init' action to ensure that rewrite rules are flushed after settings changes.
+	 */
+	public function maybe_flush_rewrite_rules() {
+		if ( ! get_transient( 'sn_tweaks_flush_rewrite' ) ) {
+			return;
+		}
+
+		delete_transient( 'sn_tweaks_flush_rewrite' );
+		flush_rewrite_rules();
+	}
+
+	/**
+	 * Redirects requests to the disabled "random" post URL to the home page.
+	 * This is triggered on 404 pages when the "no_random_posts" option is enabled.
+	 */
+	public function redirect_disabled_random_to_home() {
+		if ( ! is_404() || is_admin() ) {
+			return;
+		}
+
+		$request_path = wp_parse_url( add_query_arg( array() ), PHP_URL_PATH );
+		$home_path    = wp_parse_url( home_url( '/' ), PHP_URL_PATH );
+
+		if ( ! is_string( $request_path ) ) {
+			return;
+		}
+
+		$relative_path = trim( substr( $request_path, strlen( (string) $home_path ) ), '/' );
+
+		// Match "random" or any nested "/random/..." path without hardcoding a full URL.
+		if ( 'random' === $relative_path || str_starts_with( $relative_path, 'random/' ) ) {
+			wp_safe_redirect( home_url( '/' ), 302 );
+			exit;
+		}
 	}
 }
