@@ -14,6 +14,7 @@ I created this plugin to fix what I feel are some of the most frustrating parts 
 - **Reveal Post & Page IDs:** Reintroduces the highly requested "ID" column to the Posts and Pages list tables for easier development and reference.
 - **Admin Bar Cleanup:** Replaces the informal "Howdy, [Name]" greeting with a clean, professional display name.
 - **Site Health Silencing:** Suppresses the "Background updates are not working as expected" Site Health warning for environments where core updates are intentionally disabled via `wp-config.php`.
+- **Toggle Random Post Endpoint:** Enables or disables the `/random/` endpoint (requires WordPress 7.2 or later), flushes rewrite rules when toggled, and redirects disabled random URLs to the site home page.
 
 ## Architecture & Under the Hood
 
@@ -33,6 +34,9 @@ The codebase is split into distinct, scoped classes:
 6. Navigate to **Settings > WP Tweaks** to toggle your desired features.
 
 ## Changelog
+
+### [1.1.0] - 2026-12-12
+* Feature: Added option to toggle random content redirects (requires WordPress 7.2+), flush rewrite rules when toggled, and redirect disabled random URLs to the site home page.
 
 ### [1.0.0] - 2026-03-12
 - **Added:** Alphabetical sorting feature for the main admin menu.
