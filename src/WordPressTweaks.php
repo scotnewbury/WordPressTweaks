@@ -84,6 +84,7 @@ class WordPressTweaks {
 		// Toggle Random Posts
 		if ( ! empty( $this->options['no_random_posts'] ) ) {
 			add_filter( 'wp_enable_random_content_redirect', '__return_false' );
+			add_action( 'template_redirect', array( $this, 'redirect_disabled_random_to_home' ) );
 		}
 	}
 
@@ -273,5 +274,30 @@ class WordPressTweaks {
 
 		delete_transient( 'sn_tweaks_flush_rewrite' );
 		flush_rewrite_rules();
+	}
+
+	/**
+	 * Redirects requests to the disabled "random" post URL to the home page.
+	 * This is triggered on 404 pages when the "no_random_posts" option is enabled.
+	 */
+	public function redirect_disabled_random_to_home() {
+		if ( ! is_404() || is_admin() ) {
+			return;
+		}
+
+		$request_path = wp_parse_url( add_query_arg( array() ), PHP_URL_PATH );
+		$home_path    = wp_parse_url( home_url( '/' ), PHP_URL_PATH );
+
+		if ( ! is_string( $request_path ) ) {
+			return;
+		}
+
+		$relative_path = trim( substr( $request_path, strlen( (string) $home_path ) ), '/' );
+
+		// Match "random" or any nested "/random/..." path without hardcoding a full URL.
+		if ( 'random' === $relative_path || str_starts_with( $relative_path, 'random/' ) ) {
+			wp_safe_redirect( home_url( '/' ), 302 );
+			exit;
+		}
 	}
 }
