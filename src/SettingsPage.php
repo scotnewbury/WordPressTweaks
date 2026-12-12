@@ -50,6 +50,7 @@ class SettingsPage {
 		add_settings_field( 'show_post_ids_pages', 'Show Page IDs', array( $this, 'render_checkbox' ), 'sn-tweaks-admin', 'sn_tweaks_section_admin', array( 'label_for' => 'show_post_ids_pages' ) );
 		add_settings_field( 'sort_menu', 'Sort Menu Alphabetically', array( $this, 'render_checkbox' ), 'sn-tweaks-admin', 'sn_tweaks_section_admin', array( 'label_for' => 'sort_menu' ) );
 		add_settings_field( 'silence_health', 'Silence Health Warnings', array( $this, 'render_checkbox' ), 'sn-tweaks-admin', 'sn_tweaks_section_admin', array( 'label_for' => 'silence_health' ) );
+		add_settings_field( 'no_random_posts', 'Turn off Random Posts', array( $this, 'render_checkbox' ), 'sn-tweaks-admin', 'sn_tweaks_section_admin', array( 'label_for' => 'no_random_posts' ) );
 	}
 
 	/**
